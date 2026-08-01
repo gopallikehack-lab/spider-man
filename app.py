@@ -16,7 +16,7 @@ HF_DATASET = "gopallikehack/Spidy"
 
 MOVIE_TITLE = "Spider-Man: Brand New Day"
 MOVIE_POSTER = "https://i.ibb.co/NnbfFytN/Horizontal-Spider-Man-e54dc360-22c0-11f1-8a01-2f0d4e0eb1bd-1.jpg"
-MOVIE_YEAR = "2025"
+MOVIE_YEAR = "2026"
 MOVIE_RATING = "⭐ 4.8/5"
 MOVIE_GENRE = "Action • Adventure • Sci-Fi"
 
