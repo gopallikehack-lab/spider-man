@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream - Spider-Man: Brand New Day</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0f;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 50, 50, 0.2);
+            border-radius: 50%;
+            animation: float-particle linear infinite;
+        }
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+        .header {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 30px 20px 10px;
+        }
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4444, #ff6b6b, #ff4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 60px rgba(255,50,50,0.15);
+            letter-spacing: 3px;
+        }
+        .header .sub {
+            color: #a8a8b3;
+            font-size: 1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        .header .dev {
+            color: #4a4a5a;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        .header .dev span {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+        .player-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 20px auto 0;
+            padding: 0 20px 20px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+        .video-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 16 / 9;
+        }
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 20px;
+        }
+        .poster-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+            z-index: 2;
+            border-radius: 20px;
+        }
+        .poster-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .poster-overlay .play-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 50, 50, 0.8);
+            border: none;
+            color: #fff;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .poster-overlay .play-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 50, 50, 1);
+            box-shadow: 0 0 60px rgba(255,50,50,0.3);
+        }
+        .poster-overlay .movie-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(0,0,0,0.8);
+            margin-top: 20px;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .poster-overlay .movie-sub {
+            color: #ff6b6b;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,50,50,0.1);
+            border-top-color: #ff4444;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .video-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 0 0 20px 20px;
+            margin-top: 0;
+        }
+        .video-controls .info .title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+        .video-controls .info .quality {
+            font-size: 0.7rem;
+            color: #6c6c80;
+        }
+        .video-controls .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        .video-controls .btn-group button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            color: #a8a8b3;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .video-controls .btn-group button:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        .video-controls .btn-group button.fullscreen {
+            background: rgba(255,50,50,0.1);
+            color: #ff6b6b;
+        }
+        .video-controls .btn-group button.fullscreen:hover {
+            background: rgba(255,50,50,0.2);
+        }
+        .error-box {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255,50,50,0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255,50,50,0.1);
+        }
+        .error-box h3 { color: #ff6b6b; font-size: 1.2rem; margin-bottom: 5px; }
+        .error-box p { color: #6c6c80; font-size: 0.9rem; }
+        .error-box .retry-btn {
+            margin-top: 15px;
+            padding: 10px 30px;
+            border: none;
+            border-radius: 10px;
+            background: #ff4444;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .error-box .retry-btn:hover { background: #ff6b6b; }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .poster-overlay .movie-title { font-size: 1.2rem; }
+            .poster-overlay .play-btn { width: 60px; height: 60px; font-size: 2rem; }
+            .video-controls { flex-direction: column; gap: 10px; align-items: stretch; }
+            .video-controls .btn-group { justify-content: center; }
+        }
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.4rem; }
+            .poster-overlay .movie-title { font-size: 1rem; }
+            .poster-overlay .play-btn { width: 50px; height: 50px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles" id="particles"></div>
+
+    <div class="header">
+        <h1>🕸️ STREAM</h1>
+        <p class="sub">Spider-Man: Brand New Day</p>
+        <p class="dev">Developed by <span>Dev_Gopal</span></p>
+    </div>
+
+    <div class="player-wrapper">
+        <div class="glass-card">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                Loading movie...
+            </div>
+            <div class="error-box" id="errorBox">
+                <h3>❌ Failed to Load</h3>
+                <p id="errorMsg">Something went wrong. Please try again.</p>
+                <button class="retry-btn" onclick="loadMovie()">🔄 Retry</button>
+            </div>
+            <div id="videoWrapper" style="display:none;">
+                <div class="video-container" id="videoContainer">
+                    <video id="videoPlayer" controls playsinline></video>
+                    <div class="poster-overlay" id="posterOverlay" style="background-image: url('{{ poster }}');">
+                        <button class="play-btn" id="playBtn">▶</button>
+                        <div class="movie-title">{{ title }}</div>
+                        <div class="movie-sub">✦ Stream Now ✦</div>
+                    </div>
+                </div>
+                <div class="video-controls">
+                    <div class="info">
+                        <span class="title">🕸️ {{ title }}</span>
+                        <span class="quality">HD • 16:9</span>
+                    </div>
+                    <div class="btn-group">
+                        <button onclick="document.getElementById('videoPlayer').play()">▶ Play</button>
+                        <button onclick="document.getElementById('videoPlayer').pause()">⏸ Pause</button>
+                        <button class="fullscreen" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (8 + Math.random() * 12) + 's';
+                p.style.animationDelay = (Math.random() * 15) + 's';
+                p.style.width = (2 + Math.random() * 3) + 'px';
+                p.style.height = p.style.width;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        async function loadMovie() {
+            const loading = document.getElementById('loading');
+            const errorBox = document.getElementById('errorBox');
+            const videoWrapper = document.getElementById('videoWrapper');
+            const video = document.getElementById('videoPlayer');
+            const poster = document.getElementById('posterOverlay');
+
+            loading.style.display = 'block';
+            errorBox.style.display = 'none';
+            videoWrapper.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/stream');
+                const data = await response.json();
+
+                if (data.success) {
+                    video.src = data.url;
+                    videoWrapper.style.display = 'block';
+                    loading.style.display = 'none';
+
+                    video.addEventListener('play', () => poster.classList.add('hidden'));
+                    video.addEventListener('pause', () => {
+                        if (video.currentTime === 0) poster.classList.remove('hidden');
+                    });
+                    video.addEventListener('ended', () => poster.classList.remove('hidden'));
+
+                } else {
+                    throw new Error(data.error || 'Failed to load');
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                errorBox.style.display = 'block';
+                document.getElementById('errorMsg').textContent = error.message || 'Something went wrong.';
+            }
+        }
+
+        document.getElementById('playBtn').addEventListener('click', () => {
+            document.getElementById('videoPlayer').play();
+        });
+
+        function toggleFullscreen() {
+            const container = document.getElementById('videoContainer');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadMovie);
+    </script>
+</body>
+</html>
